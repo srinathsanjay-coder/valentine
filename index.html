@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Geeshitha 💖 Srinath - Fast Vibrant 3D Valentine</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Poppins', 'Arial', sans-serif;
+            touch-action: pan-x pan-y;
+        }
+
+        /* 3D canvas container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            will-change: transform; /* performance hint */
+        }
+
+        /* UI overlays - pages */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-shadow: 0 0 20px rgba(0,0,0,0.5);
+            background-color: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(3px);
+            transition: opacity 0.3s ease; /* faster transition */
+            pointer-events: none;
+            padding: 20px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .page.active {
+            pointer-events: all;
+        }
+
+        .hidden-page {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Optimized Vibrant Typography - fewer animations, still vibrant */
+        h1 {
+            font-size: clamp(2.5rem, 12vw, 4.5rem);
+            margin-bottom: 0.5rem;
+            text-align: center;
+            background: linear-gradient(135deg, #ff0080, #ffaa00, #00ffff, #ff00ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            filter: drop-shadow(0 0 20px #ff00ff);
+            font-weight: 900;
+            letter-spacing: 2px;
+            /* removed heavy animation */
+        }
+
+        h2 {
+            font-size: clamp(1.5rem, 6vw, 2.5rem);
+            text-align: center;
+            background: linear-gradient(135deg, #ff69b4, #ffd700, #00ffff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            filter: drop-shadow(0 0 15px #ff1493);
+            font-weight: 800;
+        }
+
+        /* buttons - optimized */
+        .btn {
+            padding: 15px 30px;
+            font-size: clamp(1.2rem, 5vw, 1.8rem);
+            font-weight: bold;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            margin: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+            pointer-events: all;
+            min-width: 140px;
+            touch-action: manipulation;
+            color: white;
+            text-shadow: 0 0 10px cyan;
+            will-change: transform;
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #ff0080, #ffaa00);
+            border: 2px solid #fff;
+        }
+
+        .btn-no {
+            background: linear-gradient(45deg, #4b0082, #ff00ff);
+            border: 2px solid #ffd700;
+            position: relative;
+            transition: transform 0.05s linear;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .love-letter {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 25px;
+            border-radius: 40px 20px 40px 20px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            font-size: clamp(1.3rem, 5vw, 2rem);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 60px #ff00ff;
+            transform: rotateX(2deg) rotateY(1deg);
+            margin-bottom: 20px;
+            border: 2px solid gold;
+            line-height: 1.4;
+            text-shadow: 0 0 15px cyan, 0 0 30px magenta;
+        }
+
+        .love-letter span {
+            font-size: 4rem;
+            filter: drop-shadow(0 0 30px red);
+        }
+
+        .quote-text {
+            font-size: clamp(1.5rem, 6vw, 2.5rem);
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            padding: 25px;
+            border-radius: 50px;
+            margin: 20px;
+            text-align: center;
+            border: 3px solid gold;
+            box-shadow: 0 0 60px magenta;
+            width: 90%;
+            max-width: 700px;
+            line-height: 1.4;
+            color: white;
+            text-shadow: 0 0 10px red, 0 0 20px blue;
+        }
+
+        .kiss-animation {
+            font-size: clamp(4rem, 20vw, 8rem);
+            filter: drop-shadow(0 0 20px #ff1493) drop-shadow(0 0 40px #00ffff);
+            animation: kissPop 0.6s infinite alternate;
+            margin: 20px;
+            color: #ff69b4;
+        }
+
+        @keyframes kissPop {
+            from { transform: scale(1) rotate(-3deg); }
+            to { transform: scale(1.2) rotate(3deg); }
+        }
+
+        .hug-text {
+            font-size: clamp(3rem, 15vw, 6rem);
+            animation: hug3d 1.5s infinite;
+            transform-style: preserve-3d;
+            background: linear-gradient(45deg, #ff69b4, #ffaa00, #00ffff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            font-weight: 900;
+            filter: drop-shadow(0 0 30px cyan);
+        }
+
+        @keyframes hug3d {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(15deg) scale(1.15); }
+            100% { transform: rotateY(0deg) scale(1); }
+        }
+
+        .chocolate-box {
+            width: min(280px, 75vw);
+            height: min(280px, 75vw);
+            background: #8b4513;
+            border-radius: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.6), 0 0 60px #daa520;
+            transform: rotateY(10deg) rotateX(5deg);
+            transition: transform 0.2s;
+            cursor: pointer;
+            margin: 20px auto;
+            border: 3px solid gold;
+        }
+
+        .chocolate-piece {
+            width: min(65px, 16vw);
+            height: min(65px, 16vw);
+            background: #d2691e;
+            margin: 6px;
+            border-radius: 15px;
+            box-shadow: inset 0 -3px 0 #7a3e0e, 0 0 30px #ff8c00;
+            transition: transform 0.2s, opacity 0.2s;
+            border: 1px solid #fff8e7;
+        }
+
+        .chocolate-piece.eaten {
+            transform: scale(0) rotate(180deg);
+            opacity: 0;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #ffd700, #ff69b4);
+            color: white;
+            font-size: clamp(1.2rem, 5vw, 1.5rem);
+            padding: 12px 35px;
+            margin-top: 25px;
+            border-radius: 60px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(255,215,0,0.5);
+            border: 2px solid white;
+            touch-action: manipulation;
+            text-shadow: 0 0 10px black;
+        }
+
+        .love-line {
+            font-size: clamp(1.5rem, 7vw, 2.5rem);
+            background: linear-gradient(135deg, gold, deeppink, cyan);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            font-weight: 900;
+            text-align: center;
+            padding: 15px;
+            max-width: 90%;
+            filter: drop-shadow(0 0 20px gold);
+        }
+
+        .floating-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            font-size: 2rem;
+            top: 0;
+            left: 0;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(15px); }
+        }
+
+        #heartsContainer {
+            font-size: clamp(2rem, 10vw, 4rem);
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            animation: float 3s infinite;
+            color: white;
+            text-shadow: 0 0 30px red;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .arrow-down {
+            font-size: clamp(3rem, 15vw, 5rem);
+            cursor: pointer;
+            animation: bounce 0.8s infinite;
+            filter: drop-shadow(0 0 20px hotpink);
+            margin: 15px;
+        }
+
+        p {
+            font-size: clamp(1.2rem, 5vw, 2rem);
+            background: linear-gradient(135deg, #fff, #ffd700);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            font-weight: bold;
+            text-align: center;
+            filter: drop-shadow(0 0 15px cyan);
+        }
+
+        @media (max-width: 600px) {
+            .btn {
+                min-width: 120px;
+                padding: 12px 20px;
+            }
+            
+            .love-letter {
+                padding: 15px;
+                width: 95%;
+            }
+            
+            .quote-text {
+                padding: 15px;
+                width: 95%;
+            }
+            
+            .page {
+                justify-content: flex-start;
+                padding-top: 10vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <!-- Page 1: Will you be my Valentine? with moving No button -->
+    <div id="page1" class="page active">
+        <h1>Geeshitha ❤️</h1>
+        <h2>Will you be my Valentine?</h2>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; position: relative; width: 100%;">
+            <button class="btn btn-yes" id="yesBtnPage1">Yes 💖</button>
+            <button class="btn btn-no" id="noBtn">No 😢</button>
+        </div>
+    </div>
+
+    <!-- Page 2: Love letter opens -->
+    <div id="page2" class="page hidden-page">
+        <div class="love-letter" id="loveLetter">
+            💌 My Dearest Geeshitha,<br>
+            You make my heart flutter every day.<br>
+            I love you more than all the stars.<br>
+            <span>❤️🔥</span>
+        </div>
+        <div class="arrow-down" id="arrowDownPage2">⬇️💕</div>
+    </div>
+
+    <!-- Page 3: Kisses animation -->
+    <div id="page3" class="page hidden-page">
+        <div class="kiss-animation" id="kissAnimation">💋💋💋💋💋</div>
+        <h2>Blowing you a thousand kisses!</h2>
+        <button class="next-btn" id="nextPage3">Next → 💋</button>
+    </div>
+
+    <!-- Page 4: Hug day -->
+    <div id="page4" class="page hidden-page">
+        <div class="hug-text" id="hugText">🤗 LONG HUG 🤗</div>
+        <p>Wrapping you in my arms forever</p>
+        <button class="next-btn" id="nextPage4">Next → 🤗</button>
+    </div>
+
+    <!-- Page 5: Promise day -->
+    <div id="page5" class="page hidden-page">
+        <div class="quote-text">
+            💞 I will love you forever, for a lifetime.<br>
+            There is no place for me without you.<br>
+            You are my mine. 💞
+        </div>
+        <button class="next-btn" id="nextPage5">Next → 💘</button>
+    </div>
+
+    <!-- Page 6: Chocolate day -->
+    <div id="page6" class="page hidden-page">
+        <h2>🍫 Dairy Milk Valentine 🍫</h2>
+        <div class="chocolate-box" id="chocolateBox">
+            <div class="chocolate-piece" id="piece1"></div>
+            <div class="chocolate-piece" id="piece2"></div>
+            <div class="chocolate-piece" id="piece3"></div>
+            <div class="chocolate-piece" id="piece4"></div>
+        </div>
+        <p>Bite the chocolate (click pieces) 🍫</p>
+        <button class="next-btn" id="nextPage6" style="display:none;">Next → 🎁</button>
+    </div>
+
+    <!-- Page 7: Final page -->
+    <div id="page7" class="page hidden-page">
+        <h1>❤️ Happy Valentine's Day ❤️</h1>
+        <div class="love-line">Srinath loves Geeshitha, Geeshitha loves Srinath.</div>
+        <div style="font-size:clamp(1.5rem,5vw,2.2rem); background: linear-gradient(135deg, gold, cyan); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin:20px; font-weight:bold;">"You are my forever"</div>
+        <div class="floating-hearts" id="heartsContainer">💖 💕 💗 💓 💘</div>
+        <button class="next-btn" id="restartBtn" style="margin-top:40px;">Relive the magic 🔁</button>
+    </div>
+
+    <!-- Import Three.js with optimized settings -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.126.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // --- Optimized 3D Setup for performance ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a2a);
+        
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 50); // reduced far plane
+        camera.position.set(4, 3, 8);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // limit pixel ratio for performance
+        renderer.shadowMap.enabled = false; // disable shadows for speed
+        container.appendChild(renderer.domElement);
+
+        // Simple but vibrant lighting
+        const ambientLight = new THREE.AmbientLight(0x404080);
+        scene.add(ambientLight);
+        
+        const dirLight = new THREE.DirectionalLight(0xffeedd, 1);
+        dirLight.position.set(3, 5, 5);
+        scene.add(dirLight);
+        
+        const pointLight1 = new THREE.PointLight(0xff00aa, 1, 15);
+        pointLight1.position.set(-2, 1, 3);
+        scene.add(pointLight1);
+        
+        const pointLight2 = new THREE.PointLight(0x00ffff, 0.8, 15);
+        pointLight2.position.set(3, 0, 2);
+        scene.add(pointLight2);
+
+        // Reduced number of 3D hearts for better performance
+        const heartsGroup = new THREE.Group();
+        const heartShape = new THREE.Shape();
+        heartShape.moveTo(0, 0.25);
+        heartShape.bezierCurveTo(0.25, 0.25, 0.5, 0, 0, -0.5);
+        heartShape.bezierCurveTo(-0.5, 0, -0.25, 0.25, 0, 0.25);
+        
+        // Use simpler geometry without extrude (just a flat shape) for performance
+        const geometry = new THREE.ShapeGeometry(heartShape);
+        const colors = [0xff3366, 0xff66cc, 0xffaa00, 0x00ffff];
+        
+        // Only 15 hearts instead of 40
+        for (let i = 0; i < 15; i++) {
+            const material = new THREE.MeshStandardMaterial({ 
+                color: colors[Math.floor(Math.random() * colors.length)],
+                emissive: 0x330022,
+                side: THREE.DoubleSide
+            });
+            const heartMesh = new THREE.Mesh(geometry, material);
+            heartMesh.scale.set(0.4 + Math.random()*0.3, 0.4 + Math.random()*0.3, 0.4);
+            heartMesh.position.set((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8 - 2);
+            heartMesh.rotation.set(0, 0, Math.random() * Math.PI);
+            heartsGroup.add(heartMesh);
+        }
+        scene.add(heartsGroup);
+
+        // Simple torus knot (one object only)
+        const torusKnotGeo = new THREE.TorusKnotGeometry(0.8, 0.2, 64, 8); // lower segments
+        const torusKnotMat = new THREE.MeshStandardMaterial({ 
+            color: 0xff66aa, 
+            emissive: 0x440022
+        });
+        const knot = new THREE.Mesh(torusKnotGeo, torusKnotMat);
+        knot.position.set(0, 0, -2);
+        knot.scale.set(1.2, 1.2, 1.2);
+        scene.add(knot);
+
+        // Particles - reduced count
+        const particlesGeo = new THREE.BufferGeometry();
+        const particlesCount = 400; // reduced from 1500
+        const posArray = new Float32Array(particlesCount * 3);
+        
+        for(let i = 0; i < particlesCount * 3; i += 3) {
+            posArray[i] = (Math.random() - 0.5) * 25;
+            posArray[i+1] = (Math.random() - 0.5) * 25;
+            posArray[i+2] = (Math.random() - 0.5) * 20;
+        }
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        
+        const particlesMat = new THREE.PointsMaterial({ 
+            size: 0.2, 
+            color: 0xffaaff, 
+            transparent: true, 
+            opacity: 0.5
+        });
+        const particles = new THREE.Points(particlesGeo, particlesMat);
+        scene.add(particles);
+
+        // Animation loop with optimized rotations
+        function animate() {
+            requestAnimationFrame(animate);
+
+            heartsGroup.rotation.y += 0.001;
+            heartsGroup.rotation.x += 0.0005;
+            knot.rotation.x += 0.01;
+            knot.rotation.y += 0.015;
+            particles.rotation.y += 0.0002;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize handler with debounce for performance
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }, 100);
+        });
+
+        // --- Page navigation and interactions ---
+        const pages = [
+            document.getElementById('page1'),
+            document.getElementById('page2'),
+            document.getElementById('page3'),
+            document.getElementById('page4'),
+            document.getElementById('page5'),
+            document.getElementById('page6'),
+            document.getElementById('page7')
+        ];
+
+        function showPage(index) {
+            pages.forEach((p, i) => {
+                if (i === index) {
+                    p.classList.remove('hidden-page');
+                    p.classList.add('active');
+                } else {
+                    p.classList.add('hidden-page');
+                    p.classList.remove('active');
+                }
+            });
+        }
+
+        // Optimized No button movement
+        const noBtn = document.getElementById('noBtn');
+        let moveTimer;
+        
+        function moveNoButton() {
+            if (moveTimer) return;
+            moveTimer = setTimeout(() => {
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+                const btnRect = noBtn.getBoundingClientRect();
+                
+                const maxX = viewportWidth - btnRect.width - 20;
+                const maxY = viewportHeight - btnRect.height - 20;
+                const minX = 20;
+                const minY = 20;
+                
+                let x = Math.random() * maxX;
+                let y = Math.random() * maxY;
+                
+                x = Math.min(maxX, Math.max(minX, x));
+                y = Math.min(maxY, Math.max(minY, y));
+                
+                noBtn.style.transform = `translate(${x - btnRect.left}px, ${y - btnRect.top}px)`;
+                moveTimer = null;
+            }, 10);
+        }
+
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // Event listeners with passive option where possible
+        document.getElementById('yesBtnPage1').addEventListener('click', () => showPage(1), { passive: true });
+        document.getElementById('yesBtnPage1').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            showPage(1);
+        }, { passive: false });
+
+        document.getElementById('arrowDownPage2').addEventListener('click', () => showPage(2), { passive: true });
+        document.getElementById('arrowDownPage2').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            showPage(2);
+        }, { passive: false });
+
+        document.getElementById('nextPage3').addEventListener('click', () => showPage(3), { passive: true });
+        document.getElementById('nextPage3').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            showPage(3);
+        }, { passive: false });
+
+        document.getElementById('nextPage4').addEventListener('click', () => showPage(4), { passive: true });
+        document.getElementById('nextPage4').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            showPage(4);
+        }, { passive: false });
+
+        document.getElementById('nextPage5').addEventListener('click', () => showPage(5), { passive: true });
+        document.getElementById('nextPage5').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            showPage(5);
+        }, { passive: false });
+
+        // Chocolate bites
+        const pieces = ['piece1','piece2','piece3','piece4'].map(id => document.getElementById(id));
+        let eatenCount = 0;
+        
+        pieces.forEach(piece => {
+            const biteHandler = () => {
+                if (!piece.classList.contains('eaten')) {
+                    piece.classList.add('eaten');
+                    eatenCount++;
+                    if (eatenCount === 4) {
+                        document.getElementById('nextPage6').style.display = 'block';
+                    }
+                }
+            };
+            piece.addEventListener('click', biteHandler, { passive: true });
+            piece.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                biteHandler();
+            }, { passive: false });
+        });
+
+        document.getElementById('nextPage6').addEventListener('click', () => showPage(6), { passive: true });
+        document.getElementById('nextPage6').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            showPage(6);
+        }, { passive: false });
+
+        // Restart button
+        document.getElementById('restartBtn').addEventListener('click', restart, { passive: true });
+        document.getElementById('restartBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            restart();
+        }, { passive: false });
+
+        function restart() {
+            pieces.forEach(p => p.classList.remove('eaten'));
+            eatenCount = 0;
+            document.getElementById('nextPage6').style.display = 'none';
+            noBtn.style.transform = 'translate(0px, 0px)';
+            showPage(0);
+        }
+    </script>
+
+    <script>
+        // Lightweight tilt effect with throttling
+        const chocolateBox = document.getElementById('chocolateBox');
+        if (chocolateBox) {
+            let tiltTimeout;
+            function handleTilt(e) {
+                if (tiltTimeout) return;
+                tiltTimeout = setTimeout(() => {
+                    const page6 = document.getElementById('page6');
+                    if (!page6.classList.contains('active')) return;
+                    
+                    let clientX, clientY;
+                    if (e.touches) {
+                        clientX = e.touches[0].clientX;
+                        clientY = e.touches[0].clientY;
+                    } else {
+                        clientX = e.clientX;
+                        clientY = e.clientY;
+                    }
+                    
+                    let x = (clientX / window.innerWidth - 0.5) * 30;
+                    let y = (clientY / window.innerHeight - 0.5) * 30;
+                    chocolateBox.style.transform = `rotateY(${x}deg) rotateX(${-y}deg)`;
+                    tiltTimeout = null;
+                }, 20);
+            }
+            
+            document.addEventListener('mousemove', handleTilt, { passive: true });
+            document.addEventListener('touchmove', handleTilt, { passive: true });
+        }
+
+        // Simple heart float effect - reduced frequency
+        const heartsContainer = document.getElementById('heartsContainer');
+        if (heartsContainer) {
+            let heartInterval;
+            function startHeartInterval() {
+                if (heartInterval) clearInterval(heartInterval);
+                heartInterval = setInterval(() => {
+                    if (document.getElementById('page7').classList.contains('active')) {
+                        const heart = document.createElement('span');
+                        heart.innerHTML = ['💖','💝','💗','💓'][Math.floor(Math.random()*4)];
+                        heart.style.position = 'absolute';
+                        heart.style.left = Math.random() * 100 + '%';
+                        heart.style.top = Math.random() * 100 + '%';
+                        heart.style.fontSize = (Math.random() * 3 + 1.5) + 'rem';
+                        heart.style.animation = 'float 3s infinite';
+                        heart.style.opacity = 0.8;
+                        heartsContainer.appendChild(heart);
+                        setTimeout(() => {
+                            heart.remove();
+                        }, 3000);
+                    }
+                }, 500); // slower heart generation
+            }
+            startHeartInterval();
+        }
+
+        // Reset no button position on resize
+        window.addEventListener('resize', () => {
+            if (document.getElementById('page1').classList.contains('active')) {
+                document.getElementById('noBtn').style.transform = 'translate(0px, 0px)';
+            }
+        }, { passive: true });
+    </script>
+</body>
+</html>
